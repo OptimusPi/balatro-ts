@@ -14,10 +14,10 @@ export class InstanceParams {
     public version: number;
     public vouchers: Set<Voucher>;
 
-    constructor(d?: Deck, s?: Stake, show?: boolean, v?: number) {
+    constructor(d?: Deck, s?: Stake, showman?: boolean, v?: number) {
         this.deck = d || new Deck(DeckType.RED_DECK);
         this.stake = s || new Stake(StakeType.WHITE_STAKE);
-        this.showman = show || false;
+        this.showman = showman || false;
         this.sixesFactor = 1;
         this.version = v || Version.v_101c.getVersion();
         this.vouchers = new Set<Voucher>();
