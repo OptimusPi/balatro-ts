@@ -765,4 +765,131 @@ export class Game extends Lock {
         return pack;
     }
 
+    static getDeckDrawOrder(seed: string, deckType?: DeckType): string[] {
+        const SUIT_CODES = ["C", "D", "H", "S"];  // Lexicographic order!
+        const SUIT_NAMES = ["Clubs", "Diamonds", "Hearts", "Spades"];
+        const RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "T", "J", "Q", "K"];
+        const RANK_NAMES = ["Ace", "2", "3", "4", "5", "6", "7", "8", "9", "10", "Jack", "Queen", "King"];
+        const NON_FACE_RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "T"];
+        const NON_FACE_RANK_NAMES = ["Ace", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
+
+        // For abandoned deck, use non-face cards
+        let ranks = RANKS;
+        let rankNames = RANK_NAMES;
+        if (deckType === DeckType.ABANDONED_DECK) {
+            ranks = NON_FACE_RANKS;
+            rankNames = NON_FACE_RANK_NAMES;
+        }
+
+        // Initialize pseudorandom state like Balatro does
+        const hashed_seed = pseudohash(seed);
+        
+        // Create deck
+        const deck: Array<{suitCode: string, suitName: string, rankCode: string, rankName: string}> = [];
+
+        if (deckType === DeckType.RED_DECK) {
+            // RED_DECK is just a normal deck
+            for (const suitCode of SUIT_CODES) {
+                const suitIndex = SUIT_CODES.indexOf(suitCode);
+                const suitName = SUIT_NAMES[suitIndex];
+                for (let i = 0; i < ranks.length; i++) {
+                    deck.push({
+                        suitCode,
+                        suitName,
+                        rankCode: ranks[i],
+                        rankName: rankNames[i]
+                    });
+                }
+            }
+        } else if (deckType === DeckType.CHECKERED_DECK) {
+            // CHECKERED_DECK alternates between Hearts and Spades
+            const checkeredSuits = ["H", "S"];
+            const checkeredSuitNames = ["Hearts", "Spades"];
+
+            for (let i = 0; i < 26; i++) {
+                const suitIndex = i % 2; // Alternate between Hearts and Spades
+                deck.push({
+                    suitCode: checkeredSuits[suitIndex],
+                    suitName: checkeredSuitNames[suitIndex],
+                    rankCode: ranks[i % ranks.length],
+                    rankName: rankNames[i % rankNames.length]
+                });
+            }
+            console.log('DEBUG CHECKERED_DECK:', deck.map(card => `${card.rankName} of ${card.suitName}`));
+        } else if (deckType === DeckType.ERRATIC_DECK) {
+            // For erratic deck, use 'erratic' seed - mimicking pseudoseed('erratic') from Balatro
+            const erratic_hash = pseudohash('erratic' + seed);
+            const erratic_state = Math.abs(((2.134453429141 + erratic_hash * 1.72431234) % 1));
+            const erraticSeed = (erratic_state + hashed_seed) / 2;
+            const erraticRng = new LuaRandom(erraticSeed);
+            
+            // Generate 52 random cards (with possible duplicates)
+            for (let i = 0; i < 52; i++) {
+                const suitIndex = Math.floor(erraticRng.random() * SUIT_CODES.length);
+                const rankIndex = Math.floor(erraticRng.random() * RANKS.length);
+                deck.push({
+                    suitCode: SUIT_CODES[suitIndex],
+                    suitName: SUIT_NAMES[suitIndex],
+                    rankCode: RANKS[rankIndex],
+                    rankName: RANK_NAMES[rankIndex]
+                });
+            }
+            console.log('DEBUG ERRATIC_DECK first 10:', deck.slice(0, 10).map(c => `${c.rankName} of ${c.suitName}`));
+        } else {
+            // For other decks, build structured deck in sorted order
+            for (const suitCode of SUIT_CODES) {
+                const suitIndex = SUIT_CODES.indexOf(suitCode);
+                const suitName = SUIT_NAMES[suitIndex];
+                for (let i = 0; i < ranks.length; i++) {
+                    deck.push({
+                        suitCode,
+                        suitName,
+                        rankCode: ranks[i],
+                        rankName: rankNames[i]
+                    });
+                }
+            }
+        }
+
+        // Apply Fisher-Yates shuffle using 'shuffle' seed
+        const shuffle_hash = pseudohash('shuffle' + seed);
+        const shuffle_state = Math.abs(((2.134453429141 + shuffle_hash * 1.72431234) % 1));
+        const shuffleSeed = (shuffle_state + hashed_seed) / 2;
+        const shuffleRng = new LuaRandom(shuffleSeed);
+        
+        for (let i = deck.length - 1; i > 0; i--) {
+            const j = Math.floor(shuffleRng.random() * (i + 1));
+            [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+
+        return deck.map(card => `${card.rankName} of ${card.suitName}`);
+    }
+
+}
+
+/**
+ * Generates a starting deck of 52 unique cards in a deterministic order based on a seed.
+ * @param seed - The seed for deterministic deck generation.
+ * @returns An array of card objects representing the deck.
+ */
+export function getStartingDeck(seed: number): Card[] {
+    const rng = new LuaRandom(seed);
+    const suits = ["C", "D", "H", "S"];
+    const ranks = ["2", "3", "4", "5", "6", "7", "8", "9", "T", "J", "Q", "K", "A"];
+    const deck: Card[] = [];
+
+    for (const suit of suits) {
+        for (const rank of ranks) {
+            const cardName = `${suit}_${rank}` as PlayingCard;
+            deck.push(new Card(cardName));
+        }
+    }
+
+    // Shuffle the deck using the Fisher-Yates algorithm
+    for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(rng.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+
+    return deck;
 }

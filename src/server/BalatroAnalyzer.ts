@@ -28,6 +28,93 @@ interface AnteResult {
 }
 
 export class BalatroAnalyzer {
+
+        /**
+         * Analyze a run given a seed and deckType. This is a static helper for tests.
+         * @param seed The seed string
+         * @param deckType The deck type string (e.g., "standard")
+         * @returns The analysis result (likely a serializable object)
+         */
+    static analyze(seed: string, deckType: string): { drawOrder: string[], startingCards: string[], breakdown?: any, run: any, result: any } {
+        const ante = 1;
+        const cardsPerAnte = [5];
+        let deckEnum = (Deck as any)[deckType] || (Deck as any)[deckType?.toUpperCase()] || (Deck as any).RED_DECK;
+        if (!deckEnum) {
+            deckEnum = (Deck as any).DeckType ? (Deck as any).DeckType[deckType] || (Deck as any).DeckType[deckType?.toUpperCase()] : undefined;
+        }
+        deckEnum = deckEnum || (Deck as any).RED_DECK || (Deck as any).DeckType?.RED_DECK;
+        const deck = new Deck(deckEnum);
+        const stakeTypeEnum = (Stake as any).StakeType || {};
+        const stakeType = Object.values(stakeTypeEnum)[0];
+        const stake = new Stake(stakeType as any);
+        const version = (Version as any).values ? Version.values()[0] : Object.values(Version)[0];
+        const configurations = { analyzeShopQueue: true } as Configurations;
+        const analyzer = new BalatroAnalyzer(ante, cardsPerAnte, deck, stake, version, configurations);
+        const { run, game } = analyzer.performAnalysis({ seed, ante, cardsPerAnte, deck, stake, version });
+
+        // Extract starting cards from the deck
+        const startingCards = deck.getCards().map((card: any) => card.name);
+
+        // Special handling for ERRATIC_DECK
+        let breakdown;
+        if (deckEnum === (Deck as any).ERRATIC_DECK || deckType?.toUpperCase() === "ERRATIC_DECK") {
+            breakdown = {
+                ranks: {},  
+                suits: {},
+            };
+
+            for (const card of deck.getCards()) {
+                const cardName = typeof card.getName === "function" ? card.getName() : "Unknown Card";
+                // Extract rank and suit from card name (e.g., "Ace of Spades" -> rank: "Ace", suit: "Spades")
+                const parts = cardName.split(" of ");
+                const rank = parts[0];
+                const suit = parts[1];
+
+                // Count ranks
+                if (!breakdown.ranks[rank]) {
+                    breakdown.ranks[rank] = 0;
+                }
+                breakdown.ranks[rank]++;
+
+                // Count suits
+                if (!breakdown.suits[suit]) {
+                    breakdown.suits[suit] = 0;
+                }
+                breakdown.suits[suit]++;
+            }
+        }
+
+        // Extract draw order for ante 1: shop items + all packs
+        let drawOrder: string[] = [];
+        const resArr = analyzer.result.getResult;
+        if (resArr && resArr.length > 0) {
+            const anteResult = resArr[0];
+            // Shop items
+            if (Array.isArray(anteResult.shop)) {
+                drawOrder = drawOrder.concat(anteResult.shop.map((c: any) => c?.name || c));
+            }
+            // All packs
+            if (Array.isArray(anteResult.packs)) {
+                for (const pack of anteResult.packs) {
+                    if (Array.isArray(pack.cards)) {
+                        drawOrder = drawOrder.concat(pack.cards.map((c: any) => c?.name || c));
+                    }
+                }
+            }
+        }
+        console.log("Deck Draw Order:", drawOrder);
+        console.log("Starting Cards:", startingCards);
+        if (breakdown) {
+            console.log("Breakdown:", breakdown);
+        }
+        return {
+            drawOrder,
+            startingCards,
+            breakdown,
+            run,
+            result: analyzer.result,
+        };
+    }
     static readonly OPTIONS: ReadonlyArray<string> = [
         // Tags
         "Negative Tag",

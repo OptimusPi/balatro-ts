@@ -1,0 +1,159 @@
+{
+  "run": {
+    "seed": "ALEEB",
+    "jokers": {},
+    "legendary_jokers": {},
+    "has_the_soul": true
+  },
+  "result": {
+    "currentAnte": 1,
+    "result": [
+      {
+        "voucher": "Magic Trick",
+        "ante": 1,
+        "shop": [
+          {
+            "_joker": {
+              "type": "UNCOMMON",
+              "name": "Flash Card"
+            },
+            "_rarity": 2,
+            "_edition": "No Edition",
+            "_stickers": {
+              "_eternal": false,
+              "_perishable": false,
+              "_rental": false
+            }
+          },
+          {
+            "_joker": {
+              "type": "UNCOMMON",
+              "name": "Luchador"
+            },
+            "_rarity": 2,
+            "_edition": "No Edition",
+            "_stickers": {
+              "_eternal": false,
+              "_perishable": false,
+              "_rental": false
+            }
+          },
+          {
+            "name": "The Empress"
+          },
+          {
+            "_joker": {
+              "type": "UNCOMMON",
+              "name": "Ceremonial Dagger"
+            },
+            "_rarity": 2,
+            "_edition": "No Edition",
+            "_stickers": {
+              "_eternal": false,
+              "_perishable": false,
+              "_rental": false
+            }
+          },
+          {
+            "_joker": {
+              "type": "UNCOMMON",
+              "name": "Joker Stencil"
+            },
+            "_rarity": 2,
+            "_edition": "No Edition",
+            "_stickers": {
+              "_eternal": false,
+              "_perishable": false,
+              "_rental": false
+            }
+          }
+        ],
+        "packs": [
+          {
+            "kind": "Arcana",
+            "cards": [
+              {
+                "name": "Temperance"
+              },
+              {
+                "name": "The Empress"
+              },
+              {
+                "name": "The Soul"
+              }
+            ]
+          },
+          {
+            "kind": "Standard",
+            "cards": [
+              {
+                "name": "C_7",
+                "_enhancement": "Lucky",
+                "_edition": {
+                  "name": "No Edition"
+                },
+                "_seal": {
+                  "name": "No Seal"
+                }
+              },
+              {
+                "name": "C_7",
+                "_enhancement": "Bonus",
+                "_edition": {
+                  "name": "Polychrome"
+                },
+                "_seal": {
+                  "name": "No Seal"
+                }
+              },
+              {
+                "name": "H_3",
+                "_enhancement": "No Enhancement",
+                "_edition": {
+                  "name": "No Edition"
+                },
+                "_seal": {
+                  "name": "No Seal"
+                }
+              }
+            ]
+          },
+          {
+            "kind": "Arcana",
+            "cards": [
+              {
+                "name": "The Devil"
+              },
+              {
+                "name": "The Star"
+              },
+              {
+                "name": "The Soul"
+              }
+            ]
+          },
+          {
+            "kind": "Celestial",
+            "cards": [
+              {
+                "name": "Earth"
+              },
+              {
+                "name": "Planet X"
+              },
+              {
+                "name": "Mercury"
+              },
+              {
+                "name": "Saturn"
+              },
+              {
+                "name": "Pluto"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

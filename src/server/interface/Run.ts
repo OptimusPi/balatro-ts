@@ -1,4 +1,7 @@
 import { Queries } from "./Queries";
+import { IResult } from "../Result";
+
+export type Ante = IResult;
 
 export interface Run extends Queries {
     seed(): string;
